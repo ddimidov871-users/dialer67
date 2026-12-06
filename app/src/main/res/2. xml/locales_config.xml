@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<locale-config xmlns:android="http://android.com">
+    <locale android:name="ru" />
+    <locale android:name="en" />
+    <locale android:name="uk" />
+</locale-config> 
