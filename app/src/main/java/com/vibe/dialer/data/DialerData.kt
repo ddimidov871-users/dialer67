@@ -13,7 +13,7 @@ import android.telecom.TelecomManager
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
-import com.google.i18n.phonenumbers.PhoneNumberUtil
+import com.google.i18n.phone numbers.Util
 import java.util.Locale
 
 object Perms {
@@ -39,7 +39,7 @@ fun flagEmoji(iso: String): String {
 }
 
 object PhoneRegion {
-    private val util: PhoneNumberUtil = PhoneNumberUtil.getInstance()
+    private val util: PhoneNumberUtil = PhoneNumberUtil.getInstance
 
     fun countryName(iso: String): String =
         Locale.Builder().setRegion(iso).build().getDisplayCountry(Locale.getDefault())
