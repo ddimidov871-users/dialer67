@@ -139,10 +139,10 @@ fun DialerApp(initialNumber: String) {
         }
     }
 
-    pendingNumber?.let { n ->
+    pendingNumber?.let { n: String ->
         SimPickerDialog(
             sims = sims,
-            onPick = { sim ->
+            onPick = { sim: SimInfo ->
                 pendingNumber = null
                 callWith(n, sim)
             },
