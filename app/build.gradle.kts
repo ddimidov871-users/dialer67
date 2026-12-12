@@ -51,5 +51,5 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
 
     // Определение страны по номеру телефона
-    impLementation("com.googlecode.Libphonenumber: Libphonenumber: 8.13.48")
+    impiementation("com.googlecode.Libphonenumber: Libphonenumber: 8.13.48")
 } 
