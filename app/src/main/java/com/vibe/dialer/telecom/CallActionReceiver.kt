@@ -7,8 +7,13 @@ import android.content.Intent
 class CallActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            ExpressiveInCallService.ACTION_ANSWER -> ExpressiveInCallService.answer()
-            ExpressiveInCallService.ACTION_REJECT -> ExpressiveInCallService.reject()
+            ACTION_ANSWER -> ExpressiveInCallService.answer()
+            ACTION_REJECT -> ExpressiveInCallService.reject()
         }
+    }
+
+    companion object {
+        const val ACTION_ANSWER = "com.vibe.dialer.ACTION_ANSWER"
+        const val ACTION_REJECT = "com.vibe.dialer.ACTION_REJECT"
     }
 } 
