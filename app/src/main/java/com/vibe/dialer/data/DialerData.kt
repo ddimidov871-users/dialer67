@@ -80,18 +80,19 @@ object PhoneRegion {
         }
     }
 
-    fun format(input: String, home: String): String {
+fun format(input: String, home: String): String {
         if (input.any { it == '*' || it == '#' }) return input
         return try {
-            val f = util.getAsYouTypeFormatter(home)
-            var out = ""
-            input.forEach { out = f.inputDigit(it) }
-            out
+            val parsed = util.parse(input, home)
+            if (util.isValidNumber(parsed)) {
+                util.format(parsed, PhoneNumberUtil.PhoneNumberFormat.INTERNATIONAL)
+            } else {
+                input
+            }
         } catch (e: Exception) {
             input
         }
-    }
-}
+    }     
 
 data class SimInfo(
     val subId: Int,
