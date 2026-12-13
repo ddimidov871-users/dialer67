@@ -39,7 +39,7 @@ fun flagEmoji(iso: String): String {
 }
 
 object PhoneRegion {
-    private val util: PhoneNumberUtil.geInstance()
+    private val util: PhoneNumberUtil.getInstance()
 
     fun countryName(iso: String): String =
         Locale.Builder().setRegion(iso).build().getDisplayCountry(Locale.getDefault())
