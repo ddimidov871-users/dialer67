@@ -39,7 +39,7 @@ fun flagEmoji(iso: String): String {
 }
 
 object PhoneRegion {
-    private val util: PhoneNumberUtil.getInstance()
+ private val util = PhoneNumberUtil.getInstance()    
 
     fun countryName(iso: String): String =
         Locale.Builder().setRegion(iso).build().getDisplayCountry(Locale.getDefault())
@@ -92,7 +92,8 @@ fun format(input: String, home: String): String {
         } catch (e: Exception) {
             input
         }
-    }     
+    } 
+}
 
 data class SimInfo(
     val subId: Int,
