@@ -1,171 +1,90 @@
 package com.vibe.dialer.ui
 
-import android.content.Context
-import android.content.Intent
-import android.provider.Settings
+import android.app.LocaleManager
+import android.os.LocaleList
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.vibe.dialer.R
 import com.vibe.dialer.data.SimInfo
+import com.vibe.dialer.data.flagEmoji
 
 @Composable
 fun SettingsScreen(
     sims: List<SimInfo>,
-    defaultSimSlot: Int,
-    onSelectSimSlot: (Int) -> Unit,
-    isDefaultDialer: Boolean,
-    onRequestDefaultDialer: () -> Unit,
+    hasPermission: Boolean,
+    onGrant: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val ctx = LocalContext.current
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(vertical = 16.dp)
-    ) {
-        item {
-            Text(
-                text = "Настройки",
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-        }
-
-        if (!isDefaultDialer) {
-            item {
-                PermissionCard(
-                    title = "Звонилка по умолчанию",
-                    description = "Сделайте приложение основным для звонков и истории вызовов",
-                    buttonText = "Назначить",
-                    onClick = onRequestDefaultDialer
-                )
-            }
-        }
-
-        item {
-            ElevatedCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Call, contentDescription = null)
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            text = "SIM-карта для звонков",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-                    Spacer(Modifier.height(12.dp))
-
-                    SimOptionRow(
-                        title = "Спрашивать каждый раз",
-                        subtitle = "Выбор перед каждым вызовом",
-                        selected = defaultSimSlot == -1,
-                        onClick = { onSelectSimSlot(-1) }
-                    )
-
-                    sims.forEach { sim: SimInfo ->
-                        SimOptionRow(
-                            title = "${sim.carrierName} (SIM ${sim.slotIndex + 1})",
-                            subtitle = sim.number.ifBlank { sim.countryIso.uppercase() },
-                            selected = defaultSimSlot == sim.slotIndex,
-                            onClick = { onSelectSimSlot(sim.slotIndex) }
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            ElevatedCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { openSystemCallSettings(ctx) },
-                shape = RoundedCornerShape(24.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Settings, contentDescription = null)
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Системные настройки вызовов",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = "Ожидание вызова, переадресация, автоответ",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
+    val lm = remember { ctx.getSystemService(LocaleManager::class.java) }
+    var selected by remember {
+        val cur = lm.applicationLocales
+        mutableStateOf(if (cur.isEmpty) "" else cur[0].language)
     }
-}
 
-@Composable
-private fun SimOptionRow(
-    title: String,
-    subtitle: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Default.PhoneAndroid,
-            contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val options = listOf(
+        "" to stringResource(R.string.lang_system),
+        "ru" to stringResource(R.string.lang_ru),
+        "en" to stringResource(R.string.lang_en),
+        "uk" to stringResource(R.string.lang_uk),
+    )
+
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        if (!hasPermission) PermissionCard(onGrant)
+
+        Text(
+            stringResource(R.string.settings_language),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            if (subtitle.isNotBlank()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+        options.forEach { (tag, label) ->
+            ListItem(
+                modifier = Modifier.clickable {
+                    selected = tag
+                    lm.applicationLocales =
+                        if (tag.isEmpty()) LocaleList.getEmptyLocaleList()
+                        else LocaleList.forLanguageTags(tag)
+                },
+                headlineContent = { Text(label) },
+                trailingContent = { RadioButton(selected = selected == tag, onClick = null) },
+            )
+        }
+
+        Text(
+            stringResource(R.string.settings_sims),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+        if (sims.isEmpty()) {
+            ListItem(headlineContent = { Text(stringResource(R.string.sim_none)) })
+        } else {
+            sims.forEach { sim ->
+                ListItem(
+                    leadingContent = { Text(flagEmoji(sim.countryIso), style = MaterialTheme.typography.headlineSmall) },
+                    headlineContent = {
+                        Text(stringResource(R.string.sim_info, sim.slot + 1, sim.name.ifBlank { "—" }))
+                    },
                 )
             }
         }
-        if (selected) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
     }
-}
-
-private fun openSystemCallSettings(context: Context) {
-    val intent = Intent(Settings.ACTION_SOUND_SETTINGS).apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    runCatching { context.startActivity(intent) }
 } 
